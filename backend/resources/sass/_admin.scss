@@ -1,0 +1,323 @@
+// ============================================================
+// AstroConnect — Admin SCSS Partials
+// ============================================================
+
+// Sidebar layout
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background-color: $sidebar-bg;
+    color: $sidebar-text;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.25s ease;
+
+    &__brand {
+        padding: 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+        .brand-logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+
+            span {
+                color: $secondary;
+            }
+        }
+    }
+
+    &__nav {
+        flex: 1;
+        padding: 1rem 0;
+        overflow-y: auto;
+    }
+
+    &__section-title {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: rgba($sidebar-text, 0.5);
+        padding: 0.75rem 1.25rem 0.25rem;
+        font-weight: 700;
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 1.25rem;
+        color: $sidebar-text;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border-radius: 0;
+        transition: background 0.15s ease, color 0.15s ease;
+
+        i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.07);
+            color: #FFFFFF;
+        }
+
+        &.active {
+            background-color: $primary;
+            color: #FFFFFF;
+
+            i { opacity: 1; }
+        }
+    }
+
+    &__footer {
+        padding: 1rem 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.75rem;
+        color: rgba($sidebar-text, 0.5);
+        text-align: center;
+    }
+}
+
+// Main layout wrapper
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+    background-color: $body-bg;
+}
+
+.admin-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+// Top navbar
+.admin-topbar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: $box-shadow-sm;
+
+    &__title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: $body-color;
+        margin: 0;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+}
+
+// Content area
+.admin-content {
+    flex: 1;
+    padding: 1.75rem;
+}
+
+// Stat cards
+.stat-card {
+    background: #FFFFFF;
+    border-radius: $border-radius-lg;
+    padding: 1.5rem;
+    box-shadow: $box-shadow-sm;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border: 1px solid #EDE9FE;
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+        box-shadow: $box-shadow;
+    }
+
+    &__icon {
+        width: 56px;
+        height: 56px;
+        border-radius: $border-radius;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+
+        &--primary  { background-color: $primary-light;         color: $primary; }
+        &--success  { background-color: rgba($success, 0.12);  color: $success; }
+        &--warning  { background-color: rgba($warning, 0.15);  color: darken($secondary, 5%); }
+        &--danger   { background-color: rgba($danger,  0.1);   color: $danger; }
+    }
+
+    &__body {
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6B7280;
+        margin-bottom: 0.25rem;
+    }
+
+    &__value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: $body-color;
+        line-height: 1;
+    }
+
+    &__sub {
+        font-size: 0.75rem;
+        color: #9CA3AF;
+        margin-top: 0.25rem;
+    }
+}
+
+// Section card (generic)
+.section-card {
+    background: #FFFFFF;
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow-sm;
+    border: 1px solid #EDE9FE;
+    overflow: hidden;
+
+    &__header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #F3F4F6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        h5 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: $body-color;
+            margin: 0;
+        }
+    }
+
+    &__body {
+        padding: 1.25rem 1.5rem;
+    }
+}
+
+// Badge variants
+.badge-status {
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+
+    &--online  { background-color: rgba($success, 0.12); color: darken($success, 10%); }
+    &--busy    { background-color: rgba($warning, 0.15); color: darken($secondary, 8%); }
+    &--offline { background-color: #F3F4F6;              color: #6B7280; }
+}
+
+// Utility styling classes replacing inline CSS
+.notification-badge {
+    font-size: 0.6rem;
+}
+
+.astrologer-avatar {
+    width: 42px;
+    height: 42px;
+}
+
+.astrologer-rating-star {
+    font-size: 0.65rem;
+}
+
+.astrologer-subtext {
+    font-size: 0.75rem;
+}
+
+// ============================================================
+// Admin Authentication (Login Screen)
+// ============================================================
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 10% 20%, #2A2468 0%, #16133B 90%);
+    padding: 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #FFFFFF;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    &__header {
+        background-color: $sidebar-bg;
+        padding: 2.25rem 2rem 2rem;
+        text-align: center;
+        border-bottom: 3px solid $secondary;
+
+        .auth-brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+
+            span {
+                color: $secondary;
+            }
+
+            i {
+                color: $secondary;
+            }
+        }
+
+        .auth-subtitle {
+            color: $sidebar-text;
+            font-size: 0.85rem;
+            margin: 0;
+            opacity: 0.85;
+        }
+    }
+
+    &__body {
+        padding: 2.25rem 2rem;
+    }
+
+    &__footer {
+        padding: 1rem 2rem 1.5rem;
+        text-align: center;
+        font-size: 0.78rem;
+        color: #9CA3AF;
+        border-top: 1px solid #F3F4F6;
+    }
+}
+
+

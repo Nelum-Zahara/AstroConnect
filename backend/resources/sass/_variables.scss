@@ -1,0 +1,51 @@
+// ============================================================
+// AstroConnect Brand Colors
+// ============================================================
+
+// Primary brand — deep violet/indigo (celestial feel)
+$primary:        #6C3EF4;
+$primary-dark:   #5228D4;
+$primary-light:  #EDE9FE;
+
+// Accent — golden yellow (stars / astrology)
+$secondary:      #F5A623;
+$secondary-dark: #D4890F;
+
+// Status colors
+$success:        #22C55E;
+$danger:         #EF4444;
+$warning:        #FACC15;
+$info:           #38BDF8;
+
+// Sidebar
+$sidebar-bg:     #1E1B4B;      // deep midnight indigo
+$sidebar-text:   #C4B5FD;      // soft lavender
+$sidebar-active: $primary;
+
+// Body & surface
+$body-bg:        #F5F3FF;      // very light violet tint
+$body-color:     #1E1B4B;
+$card-bg:        #FFFFFF;
+
+// Typography
+$font-family-sans-serif: 'Nunito', sans-serif;
+$font-size-base:         0.9rem;
+$line-height-base:       1.6;
+
+// Override Bootstrap theme map
+$theme-colors: (
+    "primary":   $primary,
+    "secondary": $secondary,
+    "success":   $success,
+    "danger":    $danger,
+    "warning":   $warning,
+    "info":      $info,
+);
+
+// Border radius
+$border-radius:    0.5rem;
+$border-radius-lg: 0.75rem;
+
+// Shadow
+$box-shadow:    0 2px 12px rgba(108, 62, 244, 0.08);
+$box-shadow-sm: 0 1px 4px  rgba(108, 62, 244, 0.06);
