@@ -80,7 +80,12 @@ class UserController extends Controller
             return back()->with('error', 'Administrator accounts cannot be deactivated.');
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $user->is_active = ! $user->is_active;
+        $user->save();
+
+        if (! $user->is_active) {
+            $user->tokens()->delete();
+        }
 
         $state = $user->is_active ? 'activated' : 'deactivated';
 

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Astrologer;
 use App\Models\Consultation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ConsultationController extends Controller
@@ -73,10 +75,27 @@ class ConsultationController extends Controller
             return back()->with('error', 'Only pending or ongoing consultations can be cancelled.');
         }
 
-        $consultation->update([
-            'status'   => 'cancelled',
-            'ended_at' => now(),
-        ]);
+        DB::transaction(function () use ($consultation) {
+            $lockedConsultation = Consultation::whereKey($consultation->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($lockedConsultation->status, ['pending', 'ongoing'], true)) {
+                return;
+            }
+
+            $wasOngoing = $lockedConsultation->status === 'ongoing';
+
+            $lockedConsultation->update([
+                'status'   => 'cancelled',
+                'ended_at' => now(),
+            ]);
+
+            if ($wasOngoing) {
+                $astrologer = Astrologer::whereKey($lockedConsultation->astrologer_id)->lockForUpdate()->first();
+                if ($astrologer && $astrologer->status === 'busy') {
+                    $astrologer->update(['status' => 'online']);
+                }
+            }
+        });
 
         return back()->with('success', "Consultation #{$consultation->id} has been cancelled.");
     }

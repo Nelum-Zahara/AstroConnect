@@ -18,7 +18,10 @@ class Consultation extends Model
         'status',
         'per_minute_rate',
         'duration_minutes',
+        'free_minutes_applied',
         'total_amount',
+        'platform_commission',
+        'astrologer_earning',
         'started_at',
         'ended_at',
         'rating',
@@ -28,12 +31,15 @@ class Consultation extends Model
     protected function casts(): array
     {
         return [
-            'per_minute_rate'  => 'decimal:2',
-            'total_amount'     => 'decimal:2',
-            'duration_minutes' => 'integer',
-            'rating'           => 'integer',
-            'started_at'       => 'datetime',
-            'ended_at'         => 'datetime',
+            'per_minute_rate'      => 'decimal:2',
+            'total_amount'         => 'decimal:2',
+            'platform_commission'  => 'decimal:2',
+            'astrologer_earning'   => 'decimal:2',
+            'duration_minutes'     => 'integer',
+            'free_minutes_applied' => 'integer',
+            'rating'               => 'integer',
+            'started_at'           => 'datetime',
+            'ended_at'             => 'datetime',
         ];
     }
 
@@ -44,7 +50,7 @@ class Consultation extends Model
 
     public function astrologer(): BelongsTo
     {
-        return $this->belongsTo(Astrologer::class);
+        return $this->belongsTo(Astrologer::class)->withTrashed();
     }
 
     public function messages(): HasMany

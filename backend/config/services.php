@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'payment' => [
+        'require_verification' => (bool) env('PAYMENT_REQUIRE_VERIFICATION', false),
+    ],
+
 ];

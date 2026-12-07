@@ -55,7 +55,7 @@ class AstrologerApiController extends Controller
             'price_asc'        => $query->orderBy('per_minute_chat_rate'),
             'price_desc'       => $query->orderByDesc('per_minute_chat_rate'),
             'popularity_desc'  => $query->orderByDesc('total_consultations'),
-            default            => $query->orderByRaw("FIELD(status, 'online', 'busy', 'offline')")->orderByDesc('rating'),
+            default            => $query->orderByRaw("CASE status WHEN 'online' THEN 0 WHEN 'busy' THEN 1 ELSE 2 END")->orderByDesc('rating'),
         };
 
         $perPage = min((int) $request->input('per_page', 10), 50);

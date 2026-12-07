@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AstrologerApiController;
+use App\Http\Controllers\Api\V1\AstrologerPanelApiController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\BannerApiController;
 use App\Http\Controllers\Api\V1\ConsultationApiController;
@@ -37,59 +38,71 @@ Route::get('/health', function () {
 // -------------------------------------------------------------------------
 Route::prefix('v1')->group(function () {
 
-    // --- 1. Platform & Home Feed ---
-    Route::get('/banners',          [BannerApiController::class, 'index']);
-    Route::get('/horoscopes',       [HoroscopeApiController::class, 'index']);
-    Route::get('/horoscopes/{sign}', [HoroscopeApiController::class, 'show']);
+    // Platform Banner & System Status (Always reachable so apps can show maintenance notices)
+    Route::get('/banners', [BannerApiController::class, 'index']);
 
-    // --- 2. Public Astrologer Directory ---
-    Route::prefix('astrologers')->group(function () {
-        Route::get('/specialties',  [AstrologerApiController::class, 'specialties']);
-        Route::get('/languages',    [AstrologerApiController::class, 'languages']);
-        Route::get('/',             [AstrologerApiController::class, 'index']);
-        Route::get('/{id}',         [AstrologerApiController::class, 'show'])->whereNumber('id');
-        Route::get('/{id}/reviews', [AstrologerApiController::class, 'reviews'])->whereNumber('id');
-    });
+    Route::middleware('maintenance.check')->group(function () {
 
-    // --- 3. Authentication (Public, Throttled 10 requests / min) ---
-    Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
-        Route::post('/register', [AuthController::class, 'register']);
-        Route::post('/login',    [AuthController::class, 'login']);
-    });
+        // --- 1. Daily Horoscopes ---
+        Route::get('/horoscopes',        [HoroscopeApiController::class, 'index']);
+        Route::get('/horoscopes/{sign}', [HoroscopeApiController::class, 'show']);
 
-    // ---------------------------------------------------------------------
-    // Protected API Endpoints (Bearer Token required: auth:sanctum)
-    // ---------------------------------------------------------------------
-    Route::middleware('auth:sanctum')->group(function () {
-
-        // User Auth & Profile
-        Route::prefix('auth')->group(function () {
-            Route::get('/me',               [AuthController::class, 'me']);
-            Route::put('/profile',          [AuthController::class, 'updateProfile']);
-            Route::post('/change-password', [AuthController::class, 'changePassword']);
-            Route::post('/logout',          [AuthController::class, 'logout']);
+        // --- 2. Public Astrologer Directory ---
+        Route::prefix('astrologers')->group(function () {
+            Route::get('/specialties',  [AstrologerApiController::class, 'specialties']);
+            Route::get('/languages',    [AstrologerApiController::class, 'languages']);
+            Route::get('/',             [AstrologerApiController::class, 'index']);
+            Route::get('/{id}',         [AstrologerApiController::class, 'show'])->whereNumber('id');
+            Route::get('/{id}/reviews', [AstrologerApiController::class, 'reviews'])->whereNumber('id');
         });
 
-        Route::get('/user', function (Request $request) {
-            return response()->json(['status' => 'success', 'data' => ['user' => $request->user()]]);
+        // --- 3. Authentication (Public, Throttled 10 requests / min) ---
+        Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
+            Route::post('/register', [AuthController::class, 'register']);
+            Route::post('/login',    [AuthController::class, 'login']);
         });
 
-        // Wallet & Transactions
-        Route::prefix('wallet')->group(function () {
-            Route::get('/',              [WalletApiController::class, 'index']);
-            Route::post('/recharge',     [WalletApiController::class, 'recharge']);
-            Route::get('/transactions',  [WalletApiController::class, 'transactions']);
-        });
+        // -----------------------------------------------------------------
+        // Protected API Endpoints (Bearer Token + Active User required)
+        // -----------------------------------------------------------------
+        Route::middleware(['auth:sanctum', 'active.user'])->group(function () {
 
-        // Consultations & Sessions
-        Route::prefix('consultations')->group(function () {
-            Route::get('/',              [ConsultationApiController::class, 'index']);
-            Route::post('/initiate',     [ConsultationApiController::class, 'initiate']);
-            Route::get('/{id}',          [ConsultationApiController::class, 'show'])->whereNumber('id');
-            Route::post('/{id}/end',     [ConsultationApiController::class, 'end'])->whereNumber('id');
-            Route::post('/{id}/rate',    [ConsultationApiController::class, 'rate'])->whereNumber('id');
-            Route::get('/{id}/messages', [ConsultationApiController::class, 'messages'])->whereNumber('id');
-            Route::post('/{id}/messages', [ConsultationApiController::class, 'sendMessage'])->whereNumber('id');
+            // User Auth & Profile
+            Route::prefix('auth')->group(function () {
+                Route::get('/me',               [AuthController::class, 'me']);
+                Route::put('/profile',          [AuthController::class, 'updateProfile']);
+                Route::post('/change-password', [AuthController::class, 'changePassword']);
+                Route::post('/logout',          [AuthController::class, 'logout']);
+            });
+
+            Route::get('/user', function (Request $request) {
+                return response()->json(['status' => 'success', 'data' => ['user' => $request->user()]]);
+            });
+
+            // Wallet & Transactions
+            Route::prefix('wallet')->group(function () {
+                Route::get('/',              [WalletApiController::class, 'index']);
+                Route::post('/recharge',     [WalletApiController::class, 'recharge']);
+                Route::get('/transactions',  [WalletApiController::class, 'transactions']);
+            });
+
+            // Consultations & Sessions
+            Route::prefix('consultations')->group(function () {
+                Route::get('/',              [ConsultationApiController::class, 'index']);
+                Route::post('/initiate',     [ConsultationApiController::class, 'initiate']);
+                Route::get('/{id}',          [ConsultationApiController::class, 'show'])->whereNumber('id');
+                Route::post('/{id}/end',     [ConsultationApiController::class, 'end'])->whereNumber('id');
+                Route::post('/{id}/rate',    [ConsultationApiController::class, 'rate'])->whereNumber('id');
+                Route::get('/{id}/messages', [ConsultationApiController::class, 'messages'])->whereNumber('id');
+                Route::post('/{id}/messages', [ConsultationApiController::class, 'sendMessage'])->whereNumber('id');
+            });
+
+            // Astrologer Provider Panel Endpoints
+            Route::prefix('astrologer')->group(function () {
+                Route::get('/profile',       [AstrologerPanelApiController::class, 'profile']);
+                Route::patch('/status',      [AstrologerPanelApiController::class, 'updateStatus']);
+                Route::get('/consultations', [AstrologerPanelApiController::class, 'consultations']);
+            });
         });
     });
 });

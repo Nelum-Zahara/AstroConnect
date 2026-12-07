@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin'             => \App\Http\Middleware\AdminMiddleware::class,
+            'active.user'       => \App\Http\Middleware\EnsureActiveUser::class,
+            'maintenance.check' => \App\Http\Middleware\CheckMaintenanceMode::class,
         ]);
         $middleware->redirectTo(
             guests: '/admin/login',

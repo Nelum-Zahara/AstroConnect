@@ -143,11 +143,16 @@ class AstrologerController extends Controller
      */
     public function destroy(Astrologer $astrologer): RedirectResponse
     {
+        if ($astrologer->consultations()->where('status', 'ongoing')->exists()) {
+            return back()->with('error', "Cannot remove '{$astrologer->name}' while they have an ongoing consultation.");
+        }
+
         $name = $astrologer->name;
+        $astrologer->update(['status' => 'offline']);
         $astrologer->delete();
 
         return redirect()->route('admin.astrologers.index')
-            ->with('success', "Astrologer '{$name}' has been deleted.");
+            ->with('success', "Astrologer '{$name}' has been archived.");
     }
 
     /**

@@ -48,35 +48,69 @@ class WalletApiController extends Controller
         $minRecharge = (float) Setting::get('min_wallet_recharge', 50.00);
 
         $validated = $request->validate([
-            'amount'         => ['required', 'numeric', 'min:' . $minRecharge],
-            'payment_method' => ['nullable', 'string', 'in:upi,card,netbanking,wallet'],
+            'amount'          => ['required', 'numeric', 'min:' . $minRecharge, 'max:100000'],
+            'payment_method'  => ['nullable', 'string', 'in:upi,card,netbanking,wallet'],
+            'idempotency_key' => ['nullable', 'string', 'max:64'],
         ]);
 
-        $user   = $request->user();
-        $amount = (float) $validated['amount'];
+        if (config('services.payment.require_verification', false)) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Direct wallet recharge requires verified payment gateway confirmation.',
+            ], 403);
+        }
 
-        $transaction = DB::transaction(function () use ($user, $amount, $validated) {
+        $user   = $request->user();
+        $amount = round((float) $validated['amount'], 2);
+        $referenceId = ! empty($validated['idempotency_key'])
+            ? 'IDEM_' . $validated['idempotency_key']
+            : 'TXN_' . strtoupper(Str::random(10));
+
+        $result = DB::transaction(function () use ($user, $amount, $validated, $referenceId) {
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if (! empty($validated['idempotency_key'])) {
+                $existing = Transaction::where('user_id', $lockedUser->id)
+                    ->where('reference_id', $referenceId)
+                    ->first();
+
+                if ($existing) {
+                    return [
+                        'transaction' => $existing,
+                        'new_balance' => (float) $lockedUser->wallet_balance,
+                        'duplicate'   => true,
+                    ];
+                }
+            }
+
             $lockedUser->creditWallet($amount);
             $lockedUser->refresh();
 
-            return Transaction::create([
+            $transaction = Transaction::create([
                 'user_id'       => $lockedUser->id,
                 'type'          => 'credit',
                 'amount'        => $amount,
                 'balance_after' => $lockedUser->wallet_balance,
                 'description'   => 'Wallet Recharge (' . strtoupper($validated['payment_method'] ?? 'UPI') . ')',
-                'reference_id'  => 'TXN_' . strtoupper(Str::random(10)),
+                'reference_id'  => $referenceId,
                 'status'        => 'completed',
             ]);
+
+            return [
+                'transaction' => $transaction,
+                'new_balance' => (float) $lockedUser->wallet_balance,
+                'duplicate'   => false,
+            ];
         });
 
         return response()->json([
             'status'  => 'success',
-            'message' => "Wallet successfully credited with {$amount}.",
+            'message' => $result['duplicate']
+                ? 'Wallet recharge already processed.'
+                : "Wallet successfully credited with {$amount}.",
             'data'    => [
-                'new_balance' => (float) $user->wallet_balance,
-                'transaction' => $transaction,
+                'new_balance' => $result['new_balance'],
+                'transaction' => $result['transaction'],
             ],
         ]);
     }
