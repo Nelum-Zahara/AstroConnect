@@ -186,6 +186,8 @@ class _WalletScreenState extends State<WalletScreen> {
                 child: TextField(
                   controller: _amountCtrl,
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _isRecharging ? null : _recharge(),
                   decoration: const InputDecoration(
                     labelText: 'Custom Amount (₹)',
                     border: OutlineInputBorder(),

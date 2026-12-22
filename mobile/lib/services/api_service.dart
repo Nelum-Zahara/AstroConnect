@@ -352,5 +352,105 @@ class ApiService {
     final data = json['data'] as Map<String, dynamic>;
     return UserModel.fromJson(data['user'] as Map<String, dynamic>);
   }
+
+  /// Self-register a new astrologer and immediately verify via ID card scan.
+  Future<Map<String, dynamic>> registerAstrologerWithIdCard({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+    String? phone,
+    int experienceYears = 1,
+    double chatRate = 20.0,
+    double callRate = 25.0,
+    List<String> specialties = const ['Vedic Astrology'],
+    List<String> languages = const ['English', 'Hindi'],
+    String? bio,
+    required String idCardType,
+    required String idCardNumber,
+    required List<int> idCardImageBytes,
+    String filename = 'id_card.jpg',
+  }) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${ApiConfig.baseUrl}/astrologers/register'),
+    );
+    request.headers['Accept'] = 'application/json';
+    request.fields.addAll({
+      'name': name,
+      'email': email,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+      'experience_years': experienceYears.toString(),
+      'per_minute_chat_rate': chatRate.toString(),
+      'per_minute_call_rate': callRate.toString(),
+      if (bio != null && bio.isNotEmpty) 'bio': bio,
+      'id_card_type': idCardType,
+      'id_card_number': idCardNumber,
+    });
+
+    for (var i = 0; i < specialties.length; i++) {
+      request.fields['specialties[$i]'] = specialties[i];
+    }
+    for (var i = 0; i < languages.length; i++) {
+      request.fields['languages[$i]'] = languages[i];
+    }
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'id_card_image',
+        idCardImageBytes,
+        filename: filename,
+      ),
+    );
+
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+    final json = _decodeResponse(response);
+    final data = json['data'] as Map<String, dynamic>;
+    if (data['token'] != null) {
+      await saveToken(data['token'].toString());
+    }
+    return {
+      'user': UserModel.fromJson(data['user'] as Map<String, dynamic>),
+      'astrologer': data['astrologer'] as Map<String, dynamic>,
+      'message': json['message']?.toString() ?? 'Verified!',
+    };
+  }
+
+  /// Verify an existing logged-in astrologer by uploading/scanning an ID card.
+  Future<Map<String, dynamic>> verifyAstrologerIdentity({
+    required String idCardType,
+    required String idCardNumber,
+    required List<int> idCardImageBytes,
+    String filename = 'id_card.jpg',
+  }) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${ApiConfig.baseUrl}/astrologers/verify-identity'),
+    );
+    request.headers['Accept'] = 'application/json';
+    final token = await getToken();
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    request.fields.addAll({
+      'id_card_type': idCardType,
+      'id_card_number': idCardNumber,
+    });
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'id_card_image',
+        idCardImageBytes,
+        filename: filename,
+      ),
+    );
+
+    final streamed = await request.send();
+    final response = await http.Response.fromStream(streamed);
+    final json = _decodeResponse(response);
+    return json['data'] as Map<String, dynamic>;
+  }
 }
 

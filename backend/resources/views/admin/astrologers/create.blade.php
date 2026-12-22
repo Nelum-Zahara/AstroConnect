@@ -143,17 +143,9 @@
                         </div>
 
                         <div class="col-12">
-                            <div class="form-check form-switch mt-2">
-                                <input class="form-check-input"
-                                       type="checkbox"
-                                       role="switch"
-                                       id="is_verified"
-                                       name="is_verified"
-                                       value="1"
-                                       {{ old('is_verified', 1) ? 'checked' : '' }}>
-                                <label class="form-check-label fw-bold small" for="is_verified">
-                                    Mark as Verified & Approved Consultant (Visible to customers immediately)
-                                </label>
+                            <div class="alert alert-info mb-0 py-2 small">
+                                <i class="bi bi-person-vcard me-2"></i>
+                                <strong>Self-Verification Required:</strong> New astrologers verify themselves automatically by scanning their Identity Card in the AstroConnect app. Admins cannot manually mark accounts as verified.
                             </div>
                         </div>
                     </div>

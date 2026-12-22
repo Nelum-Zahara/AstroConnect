@@ -47,8 +47,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/horoscopes',        [HoroscopeApiController::class, 'index']);
         Route::get('/horoscopes/{sign}', [HoroscopeApiController::class, 'show']);
 
-        // --- 2. Public Astrologer Directory ---
+        // --- 2. Public Astrologer Directory & Self-Onboarding ---
         Route::prefix('astrologers')->group(function () {
+            Route::post('/register',    [AstrologerApiController::class, 'register'])->middleware('throttle:10,1');
             Route::get('/specialties',  [AstrologerApiController::class, 'specialties']);
             Route::get('/languages',    [AstrologerApiController::class, 'languages']);
             Route::get('/',             [AstrologerApiController::class, 'index']);
@@ -79,7 +80,10 @@ Route::prefix('v1')->group(function () {
                 return response()->json(['status' => 'success', 'data' => ['user' => $request->user()]]);
             });
 
-            // Wallet & Transactions
+            // Astrologer Self-Verification (Identity Card Scan)
+        Route::post('/astrologers/verify-identity', [AstrologerApiController::class, 'verifyIdentity']);
+
+        // Wallet & Transactions
             Route::prefix('wallet')->group(function () {
                 Route::get('/',              [WalletApiController::class, 'index']);
                 Route::post('/recharge',     [WalletApiController::class, 'recharge']);

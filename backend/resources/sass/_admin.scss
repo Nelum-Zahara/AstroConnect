@@ -239,9 +239,30 @@
     font-size: 0.6rem;
 }
 
+.notification-dropdown {
+    width: 320px;
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.notification-item__sub {
+    font-size: 0.75rem;
+}
+
 .astrologer-avatar {
     width: 42px;
     height: 42px;
+
+    &--lg {
+        width: 90px;
+        height: 90px;
+    }
+}
+
+.id-card-preview {
+    max-height: 180px;
+    width: 100%;
+    object-fit: contain;
 }
 
 .astrologer-rating-star {

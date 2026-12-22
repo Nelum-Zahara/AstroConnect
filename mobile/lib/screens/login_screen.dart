@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import 'astrologer_onboarding_screen.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -142,6 +143,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (_isRegisterMode) ...[
                           TextFormField(
                             controller: _nameCtrl,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) =>
+                                FocusScope.of(context).nextFocus(),
                             decoration: const InputDecoration(
                               labelText: 'Full Name',
                               prefixIcon: Icon(Icons.person_outline),
@@ -155,6 +159,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextFormField(
                             controller: _phoneCtrl,
                             keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) =>
+                                FocusScope.of(context).nextFocus(),
                             decoration: const InputDecoration(
                               labelText: 'Phone (Optional)',
                               prefixIcon: Icon(Icons.phone_outlined),
@@ -167,6 +174,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _emailCtrl,
                           keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) {
+                            if (!_isRegisterMode &&
+                                _passwordCtrl.text.isNotEmpty &&
+                                !_isLoading) {
+                              _submit();
+                            } else {
+                              FocusScope.of(context).nextFocus();
+                            }
+                          },
                           decoration: const InputDecoration(
                             labelText: 'Email Address',
                             prefixIcon: Icon(Icons.email_outlined),
@@ -182,6 +199,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _passwordCtrl,
                           obscureText: _obscurePassword,
+                          textInputAction: _isRegisterMode
+                              ? TextInputAction.next
+                              : TextInputAction.done,
+                          onFieldSubmitted: (_) {
+                            if (_isRegisterMode) {
+                              FocusScope.of(context).nextFocus();
+                            } else if (!_isLoading) {
+                              _submit();
+                            }
+                          },
                           decoration: InputDecoration(
                             labelText: 'Password',
                             prefixIcon: const Icon(Icons.lock_outline),
@@ -209,6 +236,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextFormField(
                             controller: _confirmPasswordCtrl,
                             obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) {
+                              if (!_isLoading) _submit();
+                            },
                             decoration: const InputDecoration(
                               labelText: 'Confirm Password',
                               prefixIcon: Icon(Icons.lock_reset),
@@ -270,6 +301,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             _isRegisterMode
                                 ? 'Already have an account? Sign In'
                                 : 'New to AstroConnect? Register',
+                          ),
+                        ),
+
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const AstrologerOnboardingScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.badge_outlined, size: 18),
+                          label: const Text(
+                            'Join as Astrologer (Verify ID Card)',
                           ),
                         ),
                       ],

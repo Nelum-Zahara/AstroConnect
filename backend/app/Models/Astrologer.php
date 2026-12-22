@@ -34,8 +34,22 @@ class Astrologer extends Model
         'rating',
         'total_reviews',
         'total_consultations',
-        'is_verified',
+        'id_card_type',
+        'id_card_number',
+        'id_card_image',
+        'verification_method',
+        'verified_at',
         'status',
+    ];
+
+    /**
+     * Attributes hidden from public API JSON serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'id_card_number',
+        'id_card_image',
     ];
 
     /**
@@ -49,6 +63,7 @@ class Astrologer extends Model
             'specialties'          => 'array',
             'languages'            => 'array',
             'is_verified'          => 'boolean',
+            'verified_at'          => 'datetime',
             'experience_years'     => 'integer',
             'total_reviews'        => 'integer',
             'total_consultations'  => 'integer',
@@ -135,6 +150,57 @@ class Astrologer extends Model
             'Gemology',
             'Western Astrology',
         ];
+    }
+
+    /**
+     * Supported identity card types for self-verification.
+     *
+     * @return array<string, string>
+     */
+    public static function availableIdCardTypes(): array
+    {
+        return [
+            'aadhaar'         => 'Aadhaar Card',
+            'pan'             => 'PAN Card',
+            'passport'        => 'Passport',
+            'driving_license' => 'Driving License',
+            'voter_id'        => 'Voter ID',
+        ];
+    }
+
+    /**
+     * Masked identity card number for safe display (reveals last 4 characters).
+     */
+    public function getMaskedIdNumberAttribute(): ?string
+    {
+        if (empty($this->id_card_number)) {
+            return null;
+        }
+
+        $clean = trim($this->id_card_number);
+        $len   = strlen($clean);
+        if ($len <= 4) {
+            return str_repeat('•', $len);
+        }
+
+        return str_repeat('•', $len - 4) . substr($clean, -4);
+    }
+
+    /**
+     * Complete automated self-verification after ID card upload/scan.
+     */
+    public function markVerifiedByIdCard(string $type, string $number, string $imagePath): void
+    {
+        $this->id_card_type        = $type;
+        $this->id_card_number      = strtoupper(trim($number));
+        $this->id_card_image       = $imagePath;
+        $this->is_verified         = true;
+        $this->verification_method = 'self_id_scan';
+        $this->verified_at         = now();
+        if ($this->status === 'offline') {
+            $this->status = 'online';
+        }
+        $this->save();
     }
 
     /**

@@ -25,8 +25,7 @@
     {{-- Left Column: Avatar & Quick Info Card --}}
     <div class="col-lg-4">
         <div class="section-card text-center p-4 mb-4">
-            <div class="rounded-circle bg-primary-subtle d-inline-flex align-items-center justify-content-center mb-3"
-                 style="width: 90px; height: 90px;">
+            <div class="rounded-circle bg-primary-subtle d-inline-flex align-items-center justify-content-center mb-3 astrologer-avatar--lg">
                 <i class="bi bi-person-fill text-primary fs-1"></i>
             </div>
             <h5 class="fw-bold mb-1">{{ $astrologer->name }}</h5>
@@ -38,31 +37,61 @@
                 </span>
                 @if ($astrologer->is_verified)
                     <span class="badge bg-success-subtle text-success border border-success-subtle">
-                        <i class="bi bi-patch-check-fill me-1"></i>Verified
+                        <i class="bi bi-patch-check-fill me-1"></i>Self-Verified (ID Card)
                     </span>
                 @else
-                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
-                        <i class="bi bi-hourglass-split me-1"></i>Pending Verification
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
+                        <i class="bi bi-person-vcard me-1"></i>Awaiting ID Scan
                     </span>
                 @endif
             </div>
 
             <hr>
 
-            {{-- 1-Click Verification Toggle --}}
-            <form method="POST" action="{{ route('admin.astrologers.toggle-verify', $astrologer) }}">
-                @csrf
-                @method('PATCH')
+            {{-- Read-only Identity Card Verification Status --}}
+            <div class="text-start small">
+                <div class="fw-bold text-muted text-uppercase mb-2">
+                    <i class="bi bi-person-vcard me-1 text-primary"></i>Identity Card Verification
+                </div>
                 @if ($astrologer->is_verified)
-                    <button type="submit" class="btn btn-sm btn-outline-danger w-100 fw-semibold">
-                        <i class="bi bi-x-circle me-1"></i>Revoke Verification
-                    </button>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Method</span>
+                        <span class="fw-semibold">{{ $astrologer->verification_method === 'self_id_scan' ? 'Self ID Card Scan' : 'Platform Verified' }}</span>
+                    </div>
+                    @if ($astrologer->id_card_type)
+                        <div class="d-flex justify-content-between py-1 border-bottom">
+                            <span class="text-muted">Document</span>
+                            <span class="fw-semibold">{{ \App\Models\Astrologer::availableIdCardTypes()[$astrologer->id_card_type] ?? strtoupper($astrologer->id_card_type) }}</span>
+                        </div>
+                    @endif
+                    @if ($astrologer->masked_id_number)
+                        <div class="d-flex justify-content-between py-1 border-bottom">
+                            <span class="text-muted">ID Number</span>
+                            <span class="fw-semibold">{{ $astrologer->masked_id_number }}</span>
+                        </div>
+                    @endif
+                    @if ($astrologer->verified_at)
+                        <div class="d-flex justify-content-between py-1">
+                            <span class="text-muted">Verified At</span>
+                            <span class="fw-semibold">{{ $astrologer->verified_at->format('M d, Y h:i A') }}</span>
+                        </div>
+                    @endif
+                    @if ($astrologer->id_card_image)
+                        <div class="mt-3 text-center bg-light rounded p-2 border">
+                            <a href="{{ asset('storage/' . $astrologer->id_card_image) }}" target="_blank" rel="noopener">
+                                <img src="{{ asset('storage/' . $astrologer->id_card_image) }}"
+                                     alt="Scanned Identity Card"
+                                     class="rounded id-card-preview">
+                            </a>
+                            <div class="text-muted mt-1 astrologer-subtext">Scanned Identity Card (read-only)</div>
+                        </div>
+                    @endif
                 @else
-                    <button type="submit" class="btn btn-sm btn-success w-100 fw-bold">
-                        <i class="bi bi-patch-check me-1"></i>Approve & Verify Astrologer
-                    </button>
+                    <div class="alert alert-warning mb-0 py-2 small">
+                        Verification is completed by the astrologer themselves by scanning their Identity Card in the app.
+                    </div>
                 @endif
-            </form>
+            </div>
         </div>
 
         {{-- Contact Details Card --}}

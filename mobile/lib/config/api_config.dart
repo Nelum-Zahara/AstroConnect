@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 class ApiConfig {
   /// Your computer's local Wi-Fi IP address.
   /// Allows physical mobile phones on the same Wi-Fi and emulators to reach the server.
-  static const String localIp = '192.168.0.102';
-  static const int port = 8080;
+  static const String localIp = '10.83.46.101';
+  static const int port = 8000;
 
   static String get baseUrl {
     if (kIsWeb) {

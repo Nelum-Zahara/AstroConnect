@@ -42,7 +42,7 @@
                     </a>
                     <a href="{{ route('admin.astrologers.index', ['verified' => 0]) }}"
                        class="btn btn-sm {{ request('verified') === '0' ? 'btn-danger' : 'btn-outline-secondary' }}">
-                        Pending Approval ({{ $counts['pending'] }})
+                        Awaiting ID Scan ({{ $counts['pending'] }})
                     </a>
                 </div>
             </div>
@@ -135,19 +135,15 @@
                             </td>
 
                             <td>
-                                <form method="POST" action="{{ route('admin.astrologers.toggle-verify', $astrologer) }}" class="d-inline">
-                                    @csrf
-                                    @method('PATCH')
-                                    @if ($astrologer->is_verified)
-                                        <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2 fw-semibold" title="Click to unapprove">
-                                            <i class="bi bi-patch-check-fill me-1"></i>Verified
-                                        </button>
-                                    @else
-                                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark py-0 px-2 fw-semibold" title="Click to approve">
-                                            <i class="bi bi-hourglass-split me-1"></i>Pending
-                                        </button>
-                                    @endif
-                                </form>
+                                @if ($astrologer->is_verified)
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">
+                                        <i class="bi bi-patch-check-fill me-1"></i>Self-Verified (ID)
+                                    </span>
+                                @else
+                                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle fw-semibold">
+                                        <i class="bi bi-person-vcard me-1"></i>Awaiting ID Scan
+                                    </span>
+                                @endif
                             </td>
 
                             <td>

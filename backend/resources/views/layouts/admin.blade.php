@@ -98,12 +98,51 @@
 
             <div class="admin-topbar__actions">
                 {{-- Notifications --}}
-                <button type="button" class="btn btn-light btn-sm position-relative" title="Notifications">
-                    <i class="bi bi-bell"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge">
-                        3
-                    </span>
-                </button>
+                <div class="dropdown">
+                    <button type="button"
+                            class="btn btn-light btn-sm position-relative"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            title="Notifications">
+                        <i class="bi bi-bell"></i>
+                        @if (($adminNotifications ?? collect())->isNotEmpty())
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge">
+                                {{ $adminNotifications->count() }}
+                            </span>
+                        @endif
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm p-0 notification-dropdown">
+                        <li class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between bg-light">
+                            <span class="fw-bold small">Notifications</span>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill">
+                                {{ ($adminNotifications ?? collect())->count() }}
+                            </span>
+                        </li>
+                        @forelse ($adminNotifications ?? [] as $item)
+                            <li>
+                                <a class="dropdown-item py-2 border-bottom d-flex align-items-start gap-2 text-wrap"
+                                   href="{{ $item['url'] }}">
+                                    <i class="bi {{ $item['icon'] }} mt-1"></i>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold small">{{ $item['title'] }}</div>
+                                        <div class="text-muted notification-item__sub">{{ $item['sub'] }}</div>
+                                        <div class="text-muted notification-item__sub">{{ $item['time'] }}</div>
+                                    </div>
+                                </a>
+                            </li>
+                        @empty
+                            <li class="px-3 py-4 text-center text-muted small">
+                                <i class="bi bi-bell-slash d-block fs-5 mb-1"></i>
+                                No new notifications
+                            </li>
+                        @endforelse
+                        <li class="p-2 text-center bg-light">
+                            <a href="{{ route('admin.consultations.index') }}" class="small fw-semibold text-decoration-none">
+                                View All Activity
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
                 {{-- Admin user dropdown --}}
                 <div class="dropdown">

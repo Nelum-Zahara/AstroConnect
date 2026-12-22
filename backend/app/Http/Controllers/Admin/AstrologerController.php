@@ -79,16 +79,14 @@ class AstrologerController extends Controller
             'specialties'          => ['nullable', 'array'],
             'languages'            => ['nullable', 'array'],
             'bio'                  => ['nullable', 'string', 'max:2000'],
-            'is_verified'          => ['nullable', 'boolean'],
             'status'               => ['required', Rule::in(['online', 'busy', 'offline'])],
         ]);
 
-        $validated['is_verified'] = $request->boolean('is_verified');
-
+        // New astrologers must complete self-verification via Identity Card scan.
         Astrologer::create($validated);
 
         return redirect()->route('admin.astrologers.index')
-            ->with('success', "Astrologer '{$validated['name']}' has been registered successfully.");
+            ->with('success', "Astrologer '{$validated['name']}' added. They will appear once they complete Identity Card self-verification.");
     }
 
     /**
@@ -126,11 +124,8 @@ class AstrologerController extends Controller
             'specialties'          => ['nullable', 'array'],
             'languages'            => ['nullable', 'array'],
             'bio'                  => ['nullable', 'string', 'max:2000'],
-            'is_verified'          => ['nullable', 'boolean'],
             'status'               => ['required', Rule::in(['online', 'busy', 'offline'])],
         ]);
-
-        $validated['is_verified'] = $request->boolean('is_verified');
 
         $astrologer->update($validated);
 
@@ -153,19 +148,6 @@ class AstrologerController extends Controller
 
         return redirect()->route('admin.astrologers.index')
             ->with('success', "Astrologer '{$name}' has been archived.");
-    }
-
-    /**
-     * 1-Click Verification Toggle (Approve / Unapprove).
-     */
-    public function toggleVerify(Astrologer $astrologer): RedirectResponse
-    {
-        $astrologer->is_verified = ! $astrologer->is_verified;
-        $astrologer->save();
-
-        $state = $astrologer->is_verified ? 'verified & approved' : 'marked as pending approval';
-
-        return back()->with('success', "Astrologer '{$astrologer->name}' is now {$state}.");
     }
 
     /**

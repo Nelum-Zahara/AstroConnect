@@ -44,8 +44,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Astrologers Management
-        Route::patch('astrologers/{astrologer}/toggle-verify', [AstrologerController::class, 'toggleVerify'])->name('astrologers.toggle-verify');
+        // Astrologers Management (Verification is strictly self-service via ID Card scan)
         Route::patch('astrologers/{astrologer}/status', [AstrologerController::class, 'updateStatus'])->name('astrologers.update-status');
         Route::resource('astrologers', AstrologerController::class);
 

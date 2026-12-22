@@ -8,7 +8,7 @@
 	"variable": [
 		{
 			"key": "baseUrl",
-			"value": "http://127.0.0.1:8080/api",
+			"value": "http://127.0.0.1:8000/api",
 			"type": "string"
 		},
 		{
@@ -764,6 +764,142 @@
 								"consultations",
 								"1",
 								"messages"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Astrologer Self-Verification (ID Card)",
+			"item": [
+				{
+					"name": "Astrologer Register & Self-Verify (ID Scan)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "Acharya New Consultant",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "new.astro@example.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "password123",
+									"type": "text"
+								},
+								{
+									"key": "password_confirmation",
+									"value": "password123",
+									"type": "text"
+								},
+								{
+									"key": "experience_years",
+									"value": "6",
+									"type": "text"
+								},
+								{
+									"key": "per_minute_chat_rate",
+									"value": "30",
+									"type": "text"
+								},
+								{
+									"key": "per_minute_call_rate",
+									"value": "40",
+									"type": "text"
+								},
+								{
+									"key": "id_card_type",
+									"value": "aadhaar",
+									"type": "text"
+								},
+								{
+									"key": "id_card_number",
+									"value": "123456789012",
+									"type": "text"
+								},
+								{
+									"key": "id_card_image",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/astrologers/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"astrologers",
+								"register"
+							]
+						}
+					}
+				},
+				{
+					"name": "Verify Astrologer Identity Card (Existing Account)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "id_card_type",
+									"value": "pan",
+									"type": "text"
+								},
+								{
+									"key": "id_card_number",
+									"value": "ABCDE1234F",
+									"type": "text"
+								},
+								{
+									"key": "id_card_image",
+									"type": "file",
+									"src": ""
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/v1/astrologers/verify-identity",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"v1",
+								"astrologers",
+								"verify-identity"
 							]
 						}
 					}
