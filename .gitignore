@@ -1,0 +1,3 @@
+# Ignore large compiled mobile binaries (>100MB GitHub limit)
+*.apk
+*.aab
