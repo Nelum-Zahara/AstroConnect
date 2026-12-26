@@ -157,10 +157,20 @@ class ApiService {
     return (json['data'] as List<dynamic>).map((e) => e.toString()).toList();
   }
 
+  Future<List<String>> getLanguages() async {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/astrologers/languages'),
+      headers: await _headers(),
+    );
+    final json = _decodeResponse(response);
+    return (json['data'] as List<dynamic>).map((e) => e.toString()).toList();
+  }
+
   Future<List<AstrologerModel>> getAstrologers({
     String? search,
     String? status,
     String? specialty,
+    String? language,
   }) async {
     final queryParams = <String, String>{};
     if (search != null && search.trim().isNotEmpty) {
@@ -171,6 +181,9 @@ class ApiService {
     }
     if (specialty != null && specialty.isNotEmpty) {
       queryParams['specialty'] = specialty;
+    }
+    if (language != null && language.isNotEmpty) {
+      queryParams['language'] = language;
     }
 
     final uri = Uri.parse('${ApiConfig.baseUrl}/astrologers')
@@ -351,6 +364,59 @@ class ApiService {
     final json = _decodeResponse(response);
     final data = json['data'] as Map<String, dynamic>;
     return UserModel.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final response = await http.post(
+      Uri.parse('${ApiConfig.baseUrl}/auth/change-password'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({
+        'current_password': currentPassword,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      }),
+    );
+    _decodeResponse(response);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Astrologer Provider Panel
+  // ---------------------------------------------------------------------------
+
+  Future<Map<String, dynamic>> getAstrologerPanelProfile() async {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/astrologer/profile'),
+      headers: await _headers(auth: true),
+    );
+    final json = _decodeResponse(response);
+    return json['data'] as Map<String, dynamic>;
+  }
+
+  Future<AstrologerModel> updateAstrologerStatus(String status) async {
+    final response = await http.patch(
+      Uri.parse('${ApiConfig.baseUrl}/astrologer/status'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({'status': status}),
+    );
+    final json = _decodeResponse(response);
+    final data = json['data'] as Map<String, dynamic>;
+    return AstrologerModel.fromJson(data['astrologer'] as Map<String, dynamic>);
+  }
+
+  Future<List<ConsultationModel>> getAstrologerConsultations() async {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/astrologer/consultations'),
+      headers: await _headers(auth: true),
+    );
+    final json = _decodeResponse(response);
+    final list = json['data'] as List<dynamic>;
+    return list
+        .map((e) => ConsultationModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   /// Self-register a new astrologer and immediately verify via ID card scan.

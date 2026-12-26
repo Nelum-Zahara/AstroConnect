@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/astrologer_model.dart';
-import '../models/consultation_model.dart';
 import '../services/api_service.dart';
+import 'consultation_chat_screen.dart';
 
 class AstrologerDetailScreen extends StatefulWidget {
   final AstrologerModel astrologer;
@@ -20,6 +20,23 @@ class AstrologerDetailScreen extends StatefulWidget {
 class _AstrologerDetailScreenState extends State<AstrologerDetailScreen> {
   final _api = ApiService();
   bool _isStarting = false;
+  List<Map<String, dynamic>> _reviews = [];
+  bool _loadingReviews = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReviews();
+  }
+
+  Future<void> _loadReviews() async {
+    try {
+      final list = await _api.getAstrologerReviews(widget.astrologer.id);
+      if (mounted) setState(() => _reviews = list);
+    } catch (_) {} finally {
+      if (mounted) setState(() => _loadingReviews = false);
+    }
+  }
 
   Future<void> _startConsultation(String type) async {
     setState(() => _isStarting = true);
@@ -28,7 +45,17 @@ class _AstrologerDetailScreenState extends State<AstrologerDetailScreen> {
           await _api.initiateConsultation(widget.astrologer.id, type);
       widget.onSessionUpdated();
       if (!mounted) return;
-      _showActiveSessionDialog(session);
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ConsultationChatScreen(
+            consultation: session,
+            onSessionUpdated: () {
+              widget.onSessionUpdated();
+              _loadReviews();
+            },
+          ),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -40,94 +67,6 @@ class _AstrologerDetailScreenState extends State<AstrologerDetailScreen> {
     } finally {
       if (mounted) setState(() => _isStarting = false);
     }
-  }
-
-  void _showActiveSessionDialog(ConsultationModel session) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogCtx) {
-        bool isEnding = false;
-        return StatefulBuilder(
-          builder: (ctx, setDialogState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              title: Row(
-                children: [
-                  const Icon(Icons.circle, color: Color(0xFF22C55E), size: 14),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Live ${session.type.toUpperCase()} Session',
-                      style: const TextStyle(fontSize: 18),
-                    ),
-                  ),
-                ],
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Connected with ${widget.astrologer.name}'),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Rate: ₹${session.perMinuteRate.toStringAsFixed(0)}/min',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Session is active. Click "End & Bill Session" when finished to calculate duration and update your wallet.',
-                    style: TextStyle(fontSize: 12.5, color: Colors.black54),
-                  ),
-                ],
-              ),
-              actions: [
-                ElevatedButton.icon(
-                  onPressed: isEnding
-                      ? null
-                      : () async {
-                          setDialogState(() => isEnding = true);
-                          try {
-                            final result =
-                                await _api.endConsultation(session.id);
-                            widget.onSessionUpdated();
-                            if (!dialogCtx.mounted) return;
-                            Navigator.of(dialogCtx).pop();
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Session ended. Billed ₹${result['total_billed']} (${result['duration_minutes']} min). Balance: ₹${result['wallet_balance']}',
-                                ),
-                                backgroundColor: const Color(0xFF22C55E),
-                              ),
-                            );
-                          } catch (e) {
-                            setDialogState(() => isEnding = false);
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(e.toString()),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          }
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade600,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.call_end),
-                  label: Text(isEnding ? 'Ending...' : 'End & Bill Session'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
   }
 
   @override
@@ -295,6 +234,83 @@ class _AstrologerDetailScreenState extends State<AstrologerDetailScreen> {
                 style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
               ),
             ),
+          const SizedBox(height: 24),
+
+          // Customer Reviews
+          Text(
+            'Customer Reviews (${astro.totalReviews})',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          if (_loadingReviews)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_reviews.isEmpty)
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Colors.grey.shade200),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.all(18),
+                child: Center(child: Text('No reviews yet.')),
+              ),
+            )
+          else
+            ..._reviews.map((rev) {
+              final user = rev['user'] as Map<String, dynamic>?;
+              final userName = user?['name']?.toString() ?? 'User';
+              final rating = int.tryParse(rev['rating']?.toString() ?? '5') ?? 5;
+              final comment = rev['review']?.toString() ?? '';
+              return Card(
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: Colors.grey.shade200),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            userName,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const Spacer(),
+                          ...List.generate(
+                            5,
+                            (i) => Icon(
+                              i < rating
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              size: 16,
+                              color: const Color(0xFFF5A623),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (comment.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          comment,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
         ],
       ),
     );

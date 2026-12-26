@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,10 +21,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 // -------------------------------------------------------------------------
-// Root redirect
+// Root access control (hidden from public; admins only)
 // -------------------------------------------------------------------------
 Route::get('/', function () {
-    return redirect()->route('admin.dashboard');
+    if (Auth::check() && Auth::user()->isAdmin() && Auth::user()->is_active) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    abort(403, 'Access denied. Administrators only.');
 });
 
 // -------------------------------------------------------------------------
